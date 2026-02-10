@@ -1,0 +1,68 @@
+# 複数DB統合テスト環境
+# 2つのPostgreSQLデータベースを起動してテストします
+
+version: '3.8'
+
+services:
+  # PostgreSQL データベース 1
+  postgres1:
+    image: postgres:15
+    container_name: data-reporter-postgres1
+    environment:
+      POSTGRES_DB: testdb1
+      POSTGRES_USER: testuser1
+      POSTGRES_PASSWORD: testpass1
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./tests/fixtures/init_postgres1.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - test_network
+
+  # PostgreSQL データベース 2
+  postgres2:
+    image: postgres:15
+    container_name: data-reporter-postgres2
+    environment:
+      POSTGRES_DB: testdb2
+      POSTGRES_USER: testuser2
+      POSTGRES_PASSWORD: testpass2
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./tests/fixtures/init_postgres2.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser2"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - test_network
+
+  # テストランナー（オプション）
+  test_runner:
+    build: .
+    container_name: data-reporter-test
+    depends_on:
+      postgres1:
+        condition: service_healthy
+      postgres2:
+        condition: service_healthy
+    environment:
+      - ENCRYPTION_KEY=test_key_for_integration_tests_only
+      - DEV_MODE=true
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: pytest tests/integration -v
+    networks:
+      - test_network
+
+networks:
+  test_network:
+    driver: bridge

@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 仮想環境
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 環境変数（シークレット含む）
+.env
+.env.local
+.env.production
+
+# シークレット（平文）
+secrets/secrets.yml
+
+# 暗号化キー（ローカルのみ）
+.encryption_key
+*.key
+
+# ログファイル
+logs/*.log
+*.log
+
+# テストカバレッジ
+.coverage
+htmlcov/
+.pytest_cache/
+
+# データファイル
+*.csv
+*.xlsx
+*.db
+*.sqlite
+
+# Docker
+.dockerignore

@@ -1,0 +1,17 @@
+[Unit]
+Description=Daily Data Reporter Timer
+Requires=data-reporter.service
+
+[Timer]
+# 毎日9時実行
+OnCalendar=daily
+OnCalendar=*-*-* 09:00:00
+
+# 起動時に実行漏れがあれば実行
+Persistent=true
+
+# ランダム遅延（負荷分散）
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

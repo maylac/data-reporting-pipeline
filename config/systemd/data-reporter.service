@@ -1,0 +1,18 @@
+[Unit]
+Description=Data Reporting Pipeline
+After=network.target docker.service postgresql.service
+
+[Service]
+Type=oneshot
+User=reporter
+WorkingDirectory=/opt/data-reporting-pipeline
+Environment="ENCRYPTION_KEY=YOUR_ENCRYPTION_KEY_HERE"
+Environment="PYTHONPATH=/opt/data-reporting-pipeline"
+Environment="PIPELINE_CONFIG_PATH=/opt/data-reporting-pipeline/config/pipeline.yml"
+ExecStart=/usr/bin/python3 /opt/data-reporting-pipeline/src/main.py
+StandardOutput=append:/var/log/data-reporter/output.log
+StandardError=append:/var/log/data-reporter/error.log
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

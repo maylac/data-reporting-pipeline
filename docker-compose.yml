@@ -1,0 +1,46 @@
+# データレポーティングパイプライン - 本番環境
+# cron定期実行設定
+
+version: '3.8'
+
+services:
+  # メインレポーターサービス
+  reporter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: data-reporter
+    environment:
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - PIPELINE_CONFIG_PATH=/app/config/pipeline.yml
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./config:/app/config:ro           # 設定ファイル（読み取り専用）
+      - ./secrets:/app/secrets:ro         # 暗号化シークレット（読み取り専用）
+      - ./logs:/app/logs                  # ログ出力
+    networks:
+      - reporting_network
+    # cronスケジュール設定（毎日9時実行）
+    command: |
+      bash -c "
+      echo 'Setting up cron job...' &&
+      echo '0 9 * * * cd /app && python src/main.py >> /app/logs/cron.log 2>&1' > /etc/cron.d/reporter-cron &&
+      chmod 0644 /etc/cron.d/reporter-cron &&
+      crontab /etc/cron.d/reporter-cron &&
+      echo 'Cron job configured: Daily at 9:00 AM' &&
+      echo 'Starting cron daemon...' &&
+      cron &&
+      echo 'Cron daemon started. Tailing logs...' &&
+      tail -f /app/logs/cron.log
+      "
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pgrep", "cron"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  reporting_network:
+    driver: bridge

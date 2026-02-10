@@ -1,0 +1,106 @@
+# パイプライン定義ファイル
+# どのDB→どの計算→どの通知先かを定義
+
+pipeline_name: daily_multi_db_report
+
+# ===========================
+# データベース定義
+# ===========================
+# 認証情報は secrets/secrets.enc.yml から取得
+databases:
+  - id: postgres1
+    type: postgresql
+    # 接続情報: secrets.databases.postgres1 から自動取得
+
+  - id: postgres2
+    type: postgresql
+    # 接続情報: secrets.databases.postgres2 から自動取得
+
+# ===========================
+# クエリ定義
+# ===========================
+queries:
+  - name: db1_daily_metrics
+    database_id: postgres1
+    query: |
+      SELECT
+        timestamp,
+        sensor_id,
+        temperature,
+        humidity,
+        pressure
+      FROM sensor_readings
+      WHERE timestamp >= CURRENT_DATE - INTERVAL '1 day'
+      ORDER BY timestamp DESC
+    params: {}
+
+  - name: db2_weekly_summary
+    database_id: postgres2
+    query: |
+      SELECT
+        timestamp,
+        metric_name,
+        value
+      FROM metrics
+      WHERE timestamp >= CURRENT_DATE - INTERVAL '7 days'
+      ORDER BY timestamp DESC
+    params: {}
+
+# ===========================
+# 計算エンジン定義
+# ===========================
+calculators:
+  pandas_calc:
+    type: pandas
+
+  numpy_calc:
+    type: numpy
+
+# ===========================
+# 統計計算定義
+# ===========================
+calculations:
+  - name: sensor_statistics
+    dataframe: db1_daily_metrics
+    calculator: pandas_calc
+    columns:
+      - temperature
+      - humidity
+      - pressure
+    # パーセンタイル計算
+    calculate_percentiles: true
+    # 時系列分析
+    time_series_analysis: true
+    rolling_window_days: 3
+
+  - name: metrics_statistics
+    dataframe: db2_weekly_summary
+    calculator: numpy_calc
+    columns:
+      - value
+    calculate_percentiles: true
+
+# ===========================
+# 通知チャネル
+# ===========================
+# Webhook URLは secrets/secrets.enc.yml から取得
+notification_channels:
+  - teams
+  # - slack  # 将来拡張用
+
+# ===========================
+# フォーマット設定
+# ===========================
+formatting:
+  type: teams_message_card  # MessageCard形式（シンプル）
+  # type: teams_adaptive_card  # Adaptive Cards形式（リッチ）
+  include_charts: false
+  max_rows_in_table: 10
+  show_percentiles: true
+  show_time_series: true
+
+# ===========================
+# 並列実行設定
+# ===========================
+query_max_workers: 2
+calculation_max_workers: 2
