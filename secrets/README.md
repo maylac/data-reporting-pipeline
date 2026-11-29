@@ -19,7 +19,7 @@
 ### ステップ1: テンプレートファイルをコピー
 
 ```bash
-cd /Users/maylac/data-reporting-pipeline
+cd ~/data-reporting-pipeline
 cp secrets/secrets.yml.example secrets/secrets.yml
 ```
 

@@ -1,6 +1,6 @@
 # データベースアダプター（複数DB対応）
 psycopg2-binary==2.9.9
-PyMySQL==1.1.0
+PyMySQL==1.1.1
 sqlalchemy==2.0.25
 
 # データ処理・計算
@@ -8,12 +8,12 @@ pandas==2.2.0
 numpy==1.26.0
 
 # HTTP/通知
-requests==2.31.0
+requests==2.33.0
 
 # 設定・シークレット管理
 pyyaml==6.0.1
-python-dotenv==1.0.0
-cryptography==42.0.0
+python-dotenv==1.2.2
+cryptography==50.0.0
 
 # ロギング・監視
 structlog==24.1.0
