@@ -13,7 +13,7 @@ services:
       POSTGRES_USER: testuser1
       POSTGRES_PASSWORD: testpass1
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - ./tests/fixtures/init_postgres1.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
@@ -33,7 +33,7 @@ services:
       POSTGRES_USER: testuser2
       POSTGRES_PASSWORD: testpass2
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - ./tests/fixtures/init_postgres2.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
